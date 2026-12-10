@@ -15,8 +15,8 @@ import { SPEED, flightProgress, headingDeg } from '../flight.ts'
 maplibregl.setWorkerUrl(workerUrl)
 
 const STYLE = 'https://tiles.openfreemap.org/styles/positron'
-const Z_GROUND = 10.5 // 활주로 위: 크게 확대
-const Z_CRUISE = 7 // 순항: 지도가 흘러가는 게 눈에 보일 만큼 가깝게
+const Z_GROUND = 14.5 // 활주로 위: 크게 확대
+const Z_CRUISE = 13 // 순항: 비행기가 1초에 120m쯤 가도 땅이 아래로 흘러가는 게 보일 만큼 가깝게
 const PITCH = 58 // 지도를 눕히는 정도
 const smooth = (t: number) => t * t * (3 - 2 * t)
 const clamp01 = (t: number) => Math.min(1, Math.max(0, t))
