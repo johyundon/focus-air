@@ -29,3 +29,13 @@ export const SPEED: number = (() => {
   const n = Number(new URLSearchParams(location.search).get('speed'))
   return n > 0 ? n : 1
 })()
+
+// 한 지점에서 다른 지점으로 가는 방향(나침반 각도, 북=0°, 동=90°). 지도를 이만큼 돌리면 진행 방향이 화면 위쪽이 된다.
+// 눕힌 지도 화면에서 각도를 재면 실제보다 크게 재져서 지도가 좌우로 흔들리므로, 위도·경도로 바로 계산한다.
+export function headingDeg([lon1, lat1]: [number, number], [lon2, lat2]: [number, number]): number {
+  const rad = Math.PI / 180
+  const dLon = (lon2 - lon1) * rad
+  const y = Math.sin(dLon) * Math.cos(lat2 * rad)
+  const x = Math.cos(lat1 * rad) * Math.sin(lat2 * rad) - Math.sin(lat1 * rad) * Math.cos(lat2 * rad) * Math.cos(dLon)
+  return ((Math.atan2(y, x) / rad) + 360) % 360
+}

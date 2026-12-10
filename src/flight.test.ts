@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { flightProgress, formatClock } from './flight.ts'
+import { flightProgress, formatClock, headingDeg } from './flight.ts'
 
 const MIN = 60_000
 const start = Date.UTC(2026, 11, 7, 11, 0) // 20:00 KST
@@ -40,5 +40,19 @@ describe('formatClock', () => {
   })
   it('남은 1.5초는 2초로 올려서 보여 준다', () => {
     expect(formatClock(1500)).toBe('00:02')
+  })
+})
+
+describe('headingDeg', () => {
+  // 지도는 화면 위쪽이 진행 방향이 되도록 이 값만큼 돌린다.
+  // 2026-12-10: 눕힌 화면에서 각도를 재다 보니 이륙 직후 0°→125°→157°→132°…로 흔들렸다.
+  it('김포→부산은 첫 순간부터 남동쪽(약 143°)이다', () => {
+    expect(headingDeg([126.79, 37.56], [128.94, 35.18])).toBeCloseTo(143.3, 0)
+  })
+
+  it('정북은 0°, 정동은 90°, 정서는 270°로 0~360 사이 값이다', () => {
+    expect(headingDeg([127, 37], [127, 38])).toBeCloseTo(0, 5)
+    expect(headingDeg([127, 0], [128, 0])).toBeCloseTo(90, 5)
+    expect(headingDeg([127, 0], [126, 0])).toBeCloseTo(270, 5)
   })
 })

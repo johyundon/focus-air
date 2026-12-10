@@ -10,7 +10,7 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import { geoInterpolate } from 'd3-geo'
 import { AIRPORT_LONLAT } from '../data/airports.ts'
-import { SPEED, flightProgress } from '../flight.ts'
+import { SPEED, flightProgress, headingDeg } from '../flight.ts'
 
 maplibregl.setWorkerUrl(workerUrl)
 
@@ -148,6 +148,7 @@ export default function FlightMap({ from, to, startedAt, minutes }: { from: stri
       center: s0.here,
       zoom: Z_GROUND + (Z_CRUISE - Z_GROUND) * s0.alt,
       pitch: PITCH,
+      bearing: headingDeg(s0.behind, s0.ahead),
       interactive: false,
       attributionControl: false,
       fadeDuration: 0,
@@ -202,14 +203,11 @@ export default function FlightMap({ from, to, startedAt, minutes }: { from: stri
       if (t - last < 33) return
       last = t
       const s = state()
-      const p1 = map.project(s.behind)
-      const p2 = map.project(s.ahead)
       // 진행 방향이 화면 위쪽을 향하도록 지도를 돌린다
-      const turn = (Math.atan2(p2.x - p1.x, -(p2.y - p1.y)) * 180) / Math.PI
       map.jumpTo({
         center: s.here,
         zoom: Z_GROUND + (Z_CRUISE - Z_GROUND) * s.alt,
-        bearing: map.getBearing() + (Number.isFinite(turn) ? turn : 0),
+        bearing: headingDeg(s.behind, s.ahead),
         padding: { top: map.getContainer().clientHeight * 0.3, bottom: 0, left: 0, right: 0 },
       })
       const pt = map.project(s.here)
