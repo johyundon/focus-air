@@ -100,11 +100,44 @@ function addSeaFloor(map: maplibregl.Map) {
     },
     before,
   )
+  // 물결: 가까이 본 바다는 한 가지 색뿐이라 움직여도 티가 안 난다. 물 위에 잔물결 무늬를 깔면
+  // 무늬가 땅에 붙어 함께 흘러가서, 바다 위에서도 나아가는 게 보인다.
+  map.addImage('waves', wavePattern(), { pixelRatio: 2 })
+  map.addLayer(
+    {
+      id: 'sea-waves',
+      type: 'fill',
+      source: 'openmaptiles',
+      'source-layer': 'water',
+      filter: map.getFilter('water') ?? true,
+      paint: { 'fill-pattern': 'waves', 'fill-opacity': 0.55 },
+    },
+    before,
+  )
   const grid: GeoJSON.Feature[] = []
   for (let lon = 90; lon <= 150; lon += 2) grid.push(line(Array.from({ length: 31 }, (_, i) => [lon, -5 + i * 2] as [number, number])))
   for (let lat = -4; lat <= 54; lat += 2) grid.push(line(Array.from({ length: 31 }, (_, i) => [90 + i * 2, lat] as [number, number])))
   map.addSource('grid', { type: 'geojson', data: { type: 'FeatureCollection', features: grid } })
   map.addLayer({ id: 'grid', type: 'line', source: 'grid', paint: { 'line-color': '#9fc1f0', 'line-opacity': 0.12, 'line-width': 1 } }, before)
+}
+
+// 잔물결 무늬 한 장(가로세로 48칸). 짧은 곡선 몇 개를 흩어 그린다. 매번 같은 자리에 그려 무늬가 바뀌지 않게 한다.
+function wavePattern() {
+  const size = 96 // pixelRatio 2라 화면에선 48칸
+  const c = document.createElement('canvas')
+  c.width = c.height = size
+  const g = c.getContext('2d')!
+  g.strokeStyle = 'rgba(190, 215, 255, 0.55)'
+  g.lineWidth = 2
+  g.lineCap = 'round'
+  const spots: [number, number, number][] = [[14, 18, 16], [58, 10, 12], [40, 44, 18], [80, 56, 14], [10, 72, 12], [62, 84, 16]]
+  for (const [x, y, w] of spots) {
+    g.beginPath()
+    g.moveTo(x, y)
+    g.quadraticCurveTo(x + w / 2, y - 5, x + w, y)
+    g.stroke()
+  }
+  return g.getImageData(0, 0, size, size)
 }
 
 const line = (coords: [number, number][]) => ({
